@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Recommender System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #f7b731;
+            --secondary-color: #6c757d;
+            --background-color: #1a1a1a;
+            --card-background: #2a2a2a;
+            --text-color: #e0e0e0;
+            --heading-color: #ffffff;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+        }
+        .navbar {
+            background-color: var(--card-background);
+            border-bottom: 2px solid var(--primary-color);
+        }
+        .navbar-brand {
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        .nav-link {
+            color: var(--text-color) !important;
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: var(--primary-color) !important;
+        }
+        .page-heading {
+            color: var(--heading-color);
+            font-size: 3rem;
+            font-weight: 700;
+            text-align: center;
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+        }
+        .form-control {
+            background-color: var(--card-background);
+            color: var(--text-color);
+            border: 1px solid var(--secondary-color);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+        }
+        .form-control:focus {
+            background-color: var(--card-background);
+            color: var(--text-color);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(247, 183, 49, 0.25);
+        }
+        .btn-warning {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: var(--background-color);
+            font-weight: 600;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+        }
+        .btn-warning:hover {
+            background-color: #d19a27;
+            border-color: #d19a27;
+        }
+        .book-card {
+            background-color: var(--card-background);
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .book-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        .book-card-img {
+            width: 100%;
+            height: 300px;
+            object-fit: contain;
+            background: #1a1a1a;
+            padding: 10px;
+        }
+        .book-card-body {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        .book-card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        .book-card-text {
+            font-size: 0.9rem;
+            color: var(--text-color);
+            margin-bottom: 0.25rem;
+        }
+        .recommendations-header {
+            color: var(--primary-color);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .alert {
+            max-width: 600px;
+            margin: 2rem auto;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">My Book Recommender</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/recommend">Recommend</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/contact">Contact</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h1 class="page-heading">Recommend Books</h1>
+                <form action="/recommend_books" method="post" class="text-center">
+                    <div class="mb-3">
+                        <input name="user_input" type="text" class="form-control form-control-lg mx-auto" style="max-width: 500px;" placeholder="Enter a book title..." required>
+                    </div>
+                    <button type="submit" class="btn btn-warning btn-lg">Get Recommendations</button>
+                </form>
+            </div>
+        </div>
+
+        {% if error_message %}
+        <div class="alert alert-danger text-center">
+            {{ error_message }}
+        </div>
+        {% endif %}
+
+        {% if searched_book %}
+        <h2 class="recommendations-header">Recommendations for "{{ searched_book }}"</h2>
+        {% endif %}
+
+        {% if data %}
+        <div class="row g-4 mt-3">
+            {% for book in data %}
+                <div class="col-md-6 col-lg-3 d-flex align-items-stretch">
+                    <div class="book-card">
+                        <img class="book-card-img" src="{{ book[2] }}" alt="{{ book[0] }}" onerror="this.src='https://via.placeholder.com/300x450?text=No+Image'">
+                        <div class="book-card-body">
+                            <h5 class="book-card-title">{{ book[0] }}</h5>
+                            <p class="book-card-text"><strong>Author:</strong> {{ book[1] }}</p>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Add loading indicator
+        document.querySelector('form').addEventListener('submit', function() {
+            const btn = this.querySelector('button');
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Searching...';
+            btn.disabled = true;
+        });
+    </script>
+</body>
+</html>
